@@ -191,4 +191,99 @@ class GaleriScreen extends StatelessWidget {
                   return;
                 }
                 provider.ubahJudul(foto.id, judulBaru);
-                Navigator.of(dialog
+                Navigator.of(dialogContext).pop();
+              },
+              child: const Text('Simpan'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    controller.dispose();
+  }
+
+  void _tampilkanPilihanSumber(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera),
+              title: const Text('Ambil dari Kamera'),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                _tambahFoto(context, dariKamera: true);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Pilih dari Galeri'),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                _tambahFoto(context, dariKamera: false);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _tambahFoto(
+    BuildContext context, {
+    required bool dariKamera,
+  }) async {
+    final status =
+        dariKamera ? await mintaIzinKamera() : await mintaIzinGaleri();
+
+    if (!context.mounted) return;
+
+    if (status == StatusIzin.ditolak) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Izin ditolak. Aktifkan izin untuk melanjutkan.'),
+        ),
+      );
+      return;
+    }
+
+    if (status == StatusIzin.ditolakPermanen) {
+      await _tampilkanDialogPengaturan(context);
+      return;
+    }
+
+    final provider = context.read<DokumentasiProvider>();
+    if (dariKamera) {
+      await provider.tambahDariKamera();
+    } else {
+      await provider.tambahDariGaleri();
+    }
+  }
+
+  Future<void> _tampilkanDialogPengaturan(BuildContext context) async {
+    final buka = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Izin Diperlukan'),
+        content: const Text(
+          'Izin kamera/galeri ditolak permanen. '
+          'Aktifkan izin melalui Pengaturan aplikasi.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Nanti'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Buka Pengaturan'),
+          ),
+        ],
+      ),
+    );
+    if (buka ?? false) await bukaPengaturanAplikasi();
+  }
+}
