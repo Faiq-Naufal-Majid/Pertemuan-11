@@ -19,13 +19,11 @@ class DokumentasiProvider extends ChangeNotifier {
   bool get kosong => _daftarFoto.isEmpty;
 
   /// Mengambil foto dari kamera lalu menambahkannya ke galeri.
-  /// Mengembalikan true apabila foto berhasil ditambahkan.
   Future<bool> tambahDariKamera() async {
     return _tambahFoto(_kameraService.ambilDariKamera);
   }
 
   /// Memilih foto dari galeri lalu menambahkannya ke galeri.
-  /// Mengembalikan true apabila foto berhasil ditambahkan.
   Future<bool> tambahDariGaleri() async {
     return _tambahFoto(_kameraService.pilihDariGaleri);
   }
@@ -47,6 +45,12 @@ class DokumentasiProvider extends ChangeNotifier {
   /// Menghapus foto dengan [id] tertentu dari galeri.
   void hapusFoto(String id) {
     _daftarFoto.removeWhere((foto) => foto.id == id);
+    notifyListeners();
+  }
+
+  /// Menghapus banyak foto sekaligus berdasarkan kumpulan [ids].
+  void hapusBanyak(Set<String> ids) {
+    _daftarFoto.removeWhere((foto) => ids.contains(foto.id));
     notifyListeners();
   }
 
