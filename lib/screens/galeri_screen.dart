@@ -133,6 +133,14 @@ class GaleriScreen extends StatelessWidget {
               },
             ),
             ListTile(
+              leading: const Icon(Icons.edit),
+              title: const Text('Ubah Judul'),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                _tampilkanDialogUbahJudul(context, provider, foto);
+              },
+            ),
+            ListTile(
               leading: const Icon(Icons.delete),
               title: const Text('Hapus Foto'),
               onTap: () async {
@@ -147,87 +155,40 @@ class GaleriScreen extends StatelessWidget {
     );
   }
 
-  void _tampilkanPilihanSumber(BuildContext context) {
-    showModalBottomSheet<void>(
+  Future<void> _tampilkanDialogUbahJudul(
+    BuildContext context,
+    DokumentasiProvider provider,
+    FotoDokumentasi foto,
+  ) async {
+    final controller = TextEditingController(text: foto.judul);
+    String? pesanError;
+
+    await showDialog<void>(
       context: context,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.photo_camera),
-              title: const Text('Ambil dari Kamera'),
-              onTap: () {
-                Navigator.of(sheetContext).pop();
-                _tambahFoto(context, dariKamera: true);
-              },
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setStateDialog) => AlertDialog(
+          title: const Text('Ubah Judul Foto'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            decoration: InputDecoration(
+              labelText: 'Judul baru',
+              errorText: pesanError,
             ),
-            ListTile(
-              leading: const Icon(Icons.photo_library),
-              title: const Text('Pilih dari Galeri'),
-              onTap: () {
-                Navigator.of(sheetContext).pop();
-                _tambahFoto(context, dariKamera: false);
-              },
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Batal'),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _tambahFoto(
-    BuildContext context, {
-    required bool dariKamera,
-  }) async {
-    final status =
-        dariKamera ? await mintaIzinKamera() : await mintaIzinGaleri();
-
-    if (!context.mounted) return;
-
-    if (status == StatusIzin.ditolak) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Izin ditolak. Aktifkan izin untuk melanjutkan.'),
-        ),
-      );
-      return;
-    }
-
-    if (status == StatusIzin.ditolakPermanen) {
-      await _tampilkanDialogPengaturan(context);
-      return;
-    }
-
-    final provider = context.read<DokumentasiProvider>();
-    if (dariKamera) {
-      await provider.tambahDariKamera();
-    } else {
-      await provider.tambahDariGaleri();
-    }
-  }
-
-  Future<void> _tampilkanDialogPengaturan(BuildContext context) async {
-    final buka = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Izin Diperlukan'),
-        content: const Text(
-          'Izin kamera/galeri ditolak permanen. '
-          'Aktifkan izin melalui Pengaturan aplikasi.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Nanti'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Buka Pengaturan'),
-          ),
-        ],
-      ),
-    );
-    if (buka ?? false) await bukaPengaturanAplikasi();
-  }
-}
+            TextButton(
+              onPressed: () {
+                final judulBaru = controller.text.trim();
+                if (judulBaru.isEmpty) {
+                  setStateDialog(() {
+                    pesanError = 'Judul tidak boleh kosong';
+                  });
+                  return;
+                }
+                provider.ubahJudul(foto.id, judulBaru);
+                Navigator.of(dialog
