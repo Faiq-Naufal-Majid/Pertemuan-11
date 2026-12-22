@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'kamera_preview_screen.dart';
 import '../models/foto_dokumentasi.dart';
 import '../providers/dokumentasi_provider.dart';
 import '../utils/izin_perangkat.dart';
@@ -407,6 +408,18 @@ class _GaleriScreenState extends State<GaleriScreen> {
               onTap: () {
                 Navigator.of(sheetContext).pop();
                 _tambahFoto(context, dariKamera: false);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.camera),
+              title: const Text('Kamera Langsung'),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const KameraPreviewScreen(),
+                  ),
+                );
               },
             ),
           ],

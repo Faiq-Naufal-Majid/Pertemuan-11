@@ -28,6 +28,13 @@ class DokumentasiProvider extends ChangeNotifier {
     return _tambahFoto(_kameraService.pilihDariGaleri);
   }
 
+  /// Menambahkan objek [FotoDokumentasi] secara langsung ke galeri
+  /// (dipakai oleh KameraPreviewScreen).
+  void tambahFoto(FotoDokumentasi foto) {
+    _daftarFoto.insert(0, foto);
+    notifyListeners();
+  }
+
   Future<bool> _tambahFoto(Future<String?> Function() ambilFoto) async {
     _sedangMemuat = true;
     notifyListeners();
