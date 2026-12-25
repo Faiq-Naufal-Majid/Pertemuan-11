@@ -106,4 +106,31 @@ import 'dart:io';
       return [];
     }
   }
+  /// Mengekspor catatan_dokumentasi.json ke file cadangan.
+  Future<String> eksporCadanganJson() async {
+    final sumber = await _berkasCatatan();
+    if (!await sumber.exists()) {
+      throw FileSystemException('Catatan JSON belum tersedia.');
+    }
+    final dir = await direktoriPermanen();
+    final tujuan = File('${dir.path}/backup_dokumentasi.json');
+    await sumber.copy(tujuan.path);
+    return tujuan.path;
+  }
+
+  /// Membaca dan memvalidasi file backup JSON, lalu memulihkan catatan utama.
+  Future<int> pulihkanDariCadanganJson() async {
+    final dir = await direktoriPermanen();
+    final backup = File('${dir.path}/backup_dokumentasi.json');
+    if (!await backup.exists()) {
+      throw FileSystemException('Berkas backup_dokumentasi.json tidak ditemukan.');
+    }
+    final isi = await backup.readAsString();
+    final data = jsonDecode(isi) as List<dynamic>;
+    final daftarValid = data
+        .map((e) => FotoDokumentasi.fromJson(e as Map<String, dynamic>))
+        .toList();
+    await simpanCatatanJson(daftarValid);
+    return daftarValid.length;
+  }
 }

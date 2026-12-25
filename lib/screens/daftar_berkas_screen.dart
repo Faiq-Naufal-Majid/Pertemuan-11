@@ -148,8 +148,47 @@ class _DaftarBerkasScreenState extends State<DaftarBerkasScreen> {
                       ],
                     ),
                   ),
-                )
+                ) 
                 .toList(),
+
+          ),
+          IconButton(
+            icon: const Icon(Icons.save_alt),
+            tooltip: 'Backup JSON',
+            onPressed: () async {
+              final provider = context.read<DokumentasiProvider>();
+              final path = await provider.backupCatatan();
+              if (!mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    path != null
+                        ? 'Backup tersimpan: ${namaBerkas(path)}'
+                        : (provider.pesanError ?? 'Gagal membuat backup.'),
+                  ),
+                ),
+              );
+              _segarkan();
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.restore),
+            tooltip: 'Restore JSON',
+            onPressed: () async {
+              final provider = context.read<DokumentasiProvider>();
+              final jumlah = await provider.restoreCatatan();
+              if (!mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    jumlah != null
+                        ? 'Restore berhasil ($jumlah entri dimuat).'
+                        : (provider.pesanError ?? 'Gagal melakukan restore.'),
+                  ),
+                ),
+              );
+              _segarkan();
+            },
           ),
           IconButton(
             icon: const Icon(Icons.refresh),
