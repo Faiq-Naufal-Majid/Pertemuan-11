@@ -100,8 +100,21 @@ class _KameraPreviewScreenState extends State<KameraPreviewScreen> {
       final XFile hasil = await controller.takePicture();
       if (!mounted) return;
 
-      final fotoBaru = FotoDokumentasi.dariPath(hasil.path);
-      context.read<DokumentasiProvider>().tambahFoto(fotoBaru);
+      final berhasil = await context
+          .read<DokumentasiProvider>()
+          .tambahFotoDariCache(hasil.path);
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            berhasil
+                ? 'Foto berhasil diambil & tersimpan permanen.'
+                : 'Gagal menyimpan foto.',
+          ),
+        ),
+      );
+      Navigator.of(context).pop();
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Foto berhasil diambil')),
