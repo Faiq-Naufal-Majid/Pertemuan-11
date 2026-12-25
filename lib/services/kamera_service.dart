@@ -1,33 +1,38 @@
 import 'package:image_picker/image_picker.dart';
 
-/// Service akses kamera dan galeri perangkat.
-///
-/// Hasil tangkapan dikompresi dengan [maxWidth] dan [imageQuality]
-/// agar berkas foto tidak terlalu besar. Method mengembalikan
-/// path berkas foto, atau null apabila pengguna membatalkan.
 class KameraService {
   final ImagePicker _picker = ImagePicker();
 
-  static const double _lebarMaksimum = 1600;
-  static const int _kualitasGambar = 85;
-
-  /// Mengambil foto baru dari kamera perangkat.
-  Future<String?> ambilDariKamera() async {
-    final XFile? hasil = await _picker.pickImage(
+  /// Mengambil foto dari kamera.
+  /// Jika [kompres] true, ukuran dan kualitas dikompresi agar hemat penyimpanan.
+  Future<String?> ambilDariKamera({
+    bool kompres = true,
+    double maxWidth = 1280,
+    double maxHeight = 1280,
+    int imageQuality = 70,
+  }) async {
+    final XFile? foto = await _picker.pickImage(
       source: ImageSource.camera,
-      maxWidth: _lebarMaksimum,
-      imageQuality: _kualitasGambar,
+      maxWidth: kompres ? maxWidth : null,
+      maxHeight: kompres ? maxHeight : null,
+      imageQuality: kompres ? imageQuality : null,
     );
-    return hasil?.path;
+    return foto?.path;
   }
 
-  /// Memilih foto yang sudah ada dari galeri perangkat.
-  Future<String?> pilihDariGaleri() async {
-    final XFile? hasil = await _picker.pickImage(
+  /// Memilih foto dari galeri perangkat.
+  Future<String?> pilihDariGaleri({
+    bool kompres = true,
+    double maxWidth = 1280,
+    double maxHeight = 1280,
+    int imageQuality = 70,
+  }) async {
+    final XFile? foto = await _picker.pickImage(
       source: ImageSource.gallery,
-      maxWidth: _lebarMaksimum,
-      imageQuality: _kualitasGambar,
+      maxWidth: kompres ? maxWidth : null,
+      maxHeight: kompres ? maxHeight : null,
+      imageQuality: kompres ? imageQuality : null,
     );
-    return hasil?.path;
+    return foto?.path;
   }
 }
